@@ -39,7 +39,7 @@ export type ContinuationPromptPlaceholder_ACU = typeof CONTINUATION_PROMPT_PLACE
  */
 const PLACEHOLDER_ALTERNATION_ACU = [...CONTINUATION_PROMPT_PLACEHOLDERS_ACU]
   .sort((left, right) => right.length - left.length)
-  .map(token => token.replace(/[$]/g, '\\$'))
+  .map(token => token.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))
   .join('|');
 export type ContinuationPromptKind_ACU = 'outline' | 'agent_main' | 'agent_arc' | 'agent_maintainer' | 'agent_mainline' | 'agent_beat' | 'agent_reviewer' | 'agent_final_reviewer' | 'agent_web_researcher' | 'agent_instruction_composer' | 'agent_requirements_maintainer';
 type PlaceholderResolver_ACU = () => string | Promise<string | null | undefined> | null | undefined;

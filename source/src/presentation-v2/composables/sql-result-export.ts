@@ -141,7 +141,7 @@ export function sqlResultToMarkdownTable(columns: readonly string[], values: rea
   const display = (value: SqlCellValue): string => {
     if (value === null) return 'NULL';
     if (value instanceof Uint8Array) return `BLOB(${value.byteLength})`;
-    return String(value).replace(/\|/g, '\\|').replace(/\r?\n/g, ' ').slice(0, 200);
+    return String(value).replace(/\\/g, '\\\\').replace(/\|/g, '\\|').replace(/\r?\n/g, ' ').slice(0, 200);
   };
   const header = `| ${columns.map(column => display(column)).join(' | ')} |`;
   const separator = `| ${columns.map(() => '---').join(' | ')} |`;

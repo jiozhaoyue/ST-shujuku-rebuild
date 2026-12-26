@@ -258,7 +258,7 @@ function _acuShouldShowToast_ACU(type: any, title: any, message: any, options: a
     try {
       const raw = `${title || ''}\n${message || ''}`;
       const text = String(raw)
-        .replace(/<[^>]*>/g, '')
+        .replace(/[<>]/g, '')
         .replace(/\s+/g, ' ')
         .toLowerCase();
       const t = String(type).toLowerCase();
@@ -373,7 +373,7 @@ export function showToastr_ACU(type: string, message: string, titleOrOptions: an
   const { title, finalOptions } = _acuNormalizeToastArgs_ACU(type, message, titleOrOptions, maybeOptions);
   if (!_acuShouldShowToast_ACU(type, title, message, finalOptions)) return null;
   try {
-    const key = `${type}|${title}|${String(message).replace(/<[^>]*>/g, '').slice(0, 120)}`;
+    const key = `${type}|${title}|${String(message).replace(/[<>]/g, '').slice(0, 120)}`;
     const now = Date.now();
     const last = _acuToastDedup_ACU.get(key) || 0;
     if (now - last < 1200) return null;

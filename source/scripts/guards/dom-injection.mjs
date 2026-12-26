@@ -148,7 +148,7 @@ export function checkDomInjection(code, file = '<ts>') {
     const concat = rhs.replace(/'[^']*'|"[^"]*"/g, 'STR').replace(/\s/g, '');
     // 去除末尾分号 / 跨行截断残留的 + 后，再判定片段构成
     const norm = concat.replace(/;$/, '').replace(/\++$/, '');
-    if (/^(?:STR|\+?[\w$.]+)+$/.test(norm)) {
+    if (/^(?:STR|[\w$.]+)(?:\+?(?:STR|[\w$.]+))*$/.test(norm)) {
       const vars = norm.match(/[A-Za-z_$][\w$]*/g) || [];
       // STR 是字符串字面量的占位符，不算变量；其余须在安全白名单内
       const badVars = vars.filter((v) => v !== 'STR' && !SAFE_VAR.test(v));
