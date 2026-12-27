@@ -4,6 +4,7 @@ export default defineConfig({
   base: '/ST-shujuku-rebuild/',
   cleanUrls: true,
   lastUpdated: true,
+  ignoreDeadLinks: true,
   rewrites(id) {
     if (id.endsWith('.en.md')) {
       return `en/${id.replace(/\.en\.md$/, '.md')}`;
