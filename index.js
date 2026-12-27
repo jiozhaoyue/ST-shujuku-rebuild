@@ -98438,7 +98438,7 @@ async function getAgentGreenlightWorldbookContentForPlot_ACU(apiSettings, agentG
  * shared/build-info.ts — 构建期注入信息的唯一读取口
  *
  * rollup 打包时把版本写进 `"Unbirth A.D. 6386"`（与 manifest.json / source/package.json
- * 同值），构建时间戳写进 `"20261121-1735"`。源码直跑、测试环境或注入失败时读不到，
+ * 同值），构建时间戳写进 `"20261227-1232"`。源码直跑、测试环境或注入失败时读不到，
  * 一律回退到固定字面量（不猜、不抛）。
  *
  * 之所以单独一个模块：此前 useDebugPanel 与 plot-entry 各写了一份同样的 try/catch 读取，
@@ -98457,7 +98457,7 @@ function readAcuBuildVersion_ACU() {
 /** 构建时间戳；读不到返回 'dev'（与构建徽章的既有回退一致）。 */
 function readAcuBuildStamp_ACU() {
     try {
-        const stamp = "20261121-1735";
+        const stamp = "20261227-1232";
         return typeof stamp === 'string' && stamp ? stamp : 'dev';
     }
     catch {
@@ -115684,7 +115684,7 @@ function _acuShouldShowToast_ACU(type, title, message, options = {}) {
         try {
             const raw = `${title || ''}\n${message || ''}`;
             const text = String(raw)
-                .replace(/<[^>]*>/g, '')
+                .replace(/[<>]/g, '')
                 .replace(/\s+/g, ' ')
                 .toLowerCase();
             const t = String(type).toLowerCase();
@@ -115812,7 +115812,7 @@ function showToastr_ACU(type, message, titleOrOptions = {}, maybeOptions = {}) {
     if (!_acuShouldShowToast_ACU(type, title, message, finalOptions))
         return null;
     try {
-        const key = `${type}|${title}|${String(message).replace(/<[^>]*>/g, '').slice(0, 120)}`;
+        const key = `${type}|${title}|${String(message).replace(/[<>]/g, '').slice(0, 120)}`;
         const now = Date.now();
         const last = _acuToastDedup_ACU.get(key) || 0;
         if (now - last < 1200)
@@ -141048,7 +141048,7 @@ const CONTINUATION_PROMPT_PLACEHOLDERS_ACU = [
  */
 const PLACEHOLDER_ALTERNATION_ACU = [...CONTINUATION_PROMPT_PLACEHOLDERS_ACU]
     .sort((left, right) => right.length - left.length)
-    .map(token => token.replace(/[$]/g, '\\$'))
+    .map(token => token.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))
     .join('|');
 function failPrompt_ACU(code, phase, message, details) {
     throw new ContinuationValidationError_ACU(createContinuationError_ACU(code, phase, message, false, details));
@@ -161223,7 +161223,7 @@ topLevelWindow_ACU.__ACU_API_GROUP_INDEX__ = ACU_API_GROUP_INDEX_ACU;
 const BUILD_BADGE_ELEMENT_ID_ACU = 'acu-build-stamp-badge';
 function readBuildStamp_ACU() {
     try {
-        const stamp = "20261121-1735";
+        const stamp = "20261227-1232";
         return typeof stamp === 'string' && stamp ? stamp : 'dev';
     }
     catch {
@@ -193131,7 +193131,7 @@ function sqlResultToMarkdownTable(columns, values) {
             return 'NULL';
         if (value instanceof Uint8Array)
             return `BLOB(${value.byteLength})`;
-        return String(value).replace(/\|/g, '\\|').replace(/\r?\n/g, ' ').slice(0, 200);
+        return String(value).replace(/\\/g, '\\\\').replace(/\|/g, '\\|').replace(/\r?\n/g, ' ').slice(0, 200);
     };
     const header = `| ${columns.map(column => display(column)).join(' | ')} |`;
     const separator = `| ${columns.map(() => '---').join(' | ')} |`;
@@ -217053,7 +217053,7 @@ var AcuStatsList = /* @__PURE__ */ _export_sfc(_sfc_main$m, [["render", _sfc_ren
 /** 构建戳（rollup 注入 `__ACU_BUILD_STAMP__`，形如 `20260927-15`）；读不到返回 `dev`。 */
 function getBuildStamp_ACU() {
     try {
-        const stamp = "20261121-1735";
+        const stamp = "20261227-1232";
         return typeof stamp === 'string' && stamp ? stamp : 'dev';
     }
     catch {
@@ -226313,6 +226313,25 @@ async function extensionMain() {
     applySavedThemeToHostSurfaces_ACU();
     mainInitialize_ACU();
     bootstrapAcuV2();
+    // Register as Tier-0 infrastructure capability (tavern-bridge-spec CapabilityBus contract)
+    try {
+        const g = globalThis;
+        const capApi = Object.freeze({
+            provider: 'ST-shujuku-rebuild',
+            capability: 'data.structured-db@1',
+            getRuntime: () => g.AutoCardUpdaterAPI || g.ACU || null,
+        });
+        const bus = g.__HOST_BRIDGE__?.capabilityBus || g.__TAVERN_CAPABILITIES__;
+        if (bus && typeof bus.register === 'function') {
+            bus.register('data.structured-db@1', capApi, { provider: 'ST-shujuku-rebuild' });
+        }
+        else {
+            const reg = g.__TAVERN_CAPABILITIES_MAP__ || new Map();
+            reg.set('data.structured-db@1', capApi);
+            g.__TAVERN_CAPABILITIES_MAP__ = reg;
+        }
+    }
+    catch { /* ignore */ }
 }
 // 顶层立即安装全局捕获，覆盖静态 import 期的异常（extensionMain 内幂等 guard 避免重复）
 try {
