@@ -144,6 +144,23 @@ async function extensionMain() {
     applySavedThemeToHostSurfaces_ACU();
     mainInitialize_ACU();
     bootstrapAcuV2();
+    // Register as Tier-0 infrastructure capability (tavern-bridge-spec CapabilityBus contract)
+    try {
+        const g = globalThis as Record<string, any>;
+        const capApi = Object.freeze({
+            provider: 'ST-shujuku-rebuild',
+            capability: 'data.structured-db@1',
+            getRuntime: () => g.AutoCardUpdaterAPI || g.ACU || null,
+        });
+        const bus = g.__HOST_BRIDGE__?.capabilityBus || g.__TAVERN_CAPABILITIES__;
+        if (bus && typeof bus.register === 'function') {
+            bus.register('data.structured-db@1', capApi, { provider: 'ST-shujuku-rebuild' });
+        } else {
+            const reg: Map<string, unknown> = g.__TAVERN_CAPABILITIES_MAP__ || new Map();
+            reg.set('data.structured-db@1', capApi);
+            g.__TAVERN_CAPABILITIES_MAP__ = reg;
+        }
+    } catch { /* ignore */ }
 }
 
 // 顶层立即安装全局捕获，覆盖静态 import 期的异常（extensionMain 内幂等 guard 避免重复）
