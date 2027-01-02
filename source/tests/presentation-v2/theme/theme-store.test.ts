@@ -438,9 +438,9 @@ describe('theme-injector', () => {
     m.injector.applyTheme(dark);
     const css = document.getElementById(STYLE_NODE_ID)!.textContent!;
     const rule = css.slice(css.indexOf(`.${m.injector.HOST_SURFACE_CLASS}`));
-    // bg1/accent 改为锚定宿主变量的派生值（同源明暗，杜绝白底配浅字）
+    // bg1/accent 锚定宿主变量（accent 对齐上游 --SmartThemeQuoteColor，fallback 取 theme.tokens.accent）
     expect(rule).toContain('--acu-bg-1: color-mix(in srgb, var(--SmartThemeChatTintColor, #15181C) 95%,');
-    expect(rule).toContain('--acu-accent: var(--SmartThemeEmColor, #BAC2CB);');
+    expect(rule).toContain('--acu-accent: var(--SmartThemeQuoteColor, #7FD6CA);');
     expect(css).toContain(`.${m.injector.HOST_SURFACE_CLASS} {\n  color-scheme: dark;`);
   });
 
@@ -494,7 +494,7 @@ describe('theme-injector', () => {
     const style3 = document.getElementById(STYLE_NODE_ID) as HTMLStyleElement | null;
     expect(style3).toBe(style1);
     expect(style3!.textContent).toContain('#F2E8DA'); // 奶油风的 bg-0
-    expect(style3!.textContent).toContain('--acu-accent: var(--SmartThemeEmColor, #6B5844);'); // 奶油风强调色锚定宿主，fallback 取其 text2
+    expect(style3!.textContent).toContain('--acu-accent: var(--SmartThemeQuoteColor, #5A7A44);'); // 奶油风强调色锚定宿主 QuoteColor，fallback 取其 accent
     expect(style3!.textContent).toContain('rgba(116, 91, 62, 0.08)'); // 奶油风的 hover overlay
   });
 
@@ -530,7 +530,7 @@ describe('theme-injector', () => {
       ['--acu-sidebar-bg', '--SmartThemeBlurTintColor', theme.tokens.sidebarBg],
       ['--acu-text-1', '--SmartThemeBodyColor', theme.tokens.text1],
       ['--acu-text-2', '--SmartThemeEmColor', theme.tokens.text2],
-      ['--acu-accent', '--SmartThemeEmColor', theme.tokens.text2],
+      ['--acu-accent', '--SmartThemeQuoteColor', theme.tokens.accent],
     ];
     for (const [cssVar, hostVar, fallback] of direct) {
       expect(css, cssVar).toContain(`${cssVar}: var(${hostVar}, ${fallback});`);

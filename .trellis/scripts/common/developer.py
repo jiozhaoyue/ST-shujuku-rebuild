@@ -56,17 +56,6 @@ def init_developer(name: str, repo_root: Path | None = None) -> bool:
     dev_file = repo_root / DIR_WORKFLOW / FILE_DEVELOPER
     workspace_dir = repo_root / DIR_WORKFLOW / DIR_WORKSPACE / name
 
-    # Create .developer file
-    initialized_at = datetime.now().isoformat()
-    try:
-        dev_file.write_text(
-            f"name={name}\ninitialized_at={initialized_at}\n",
-            encoding="utf-8"
-        )
-    except (OSError, IOError) as e:
-        print(f"Error: Failed to create .developer file: {e}", file=sys.stderr)
-        return False
-
     # Create workspace directory structure
     try:
         workspace_dir.mkdir(parents=True, exist_ok=True)
@@ -142,6 +131,17 @@ def init_developer(name: str, repo_root: Path | None = None) -> bool:
             print(f"Error: Failed to create index.md: {e}", file=sys.stderr)
             return False
 
+    # Publish a new identity only after its journal and index are ready to use.
+    if not dev_file.exists():
+        try:
+            dev_file.write_text(
+                f"name={name}\ninitialized_at={datetime.now().isoformat()}\n",
+                encoding="utf-8",
+            )
+        except OSError as e:
+            print(f"Error: Failed to create .developer file: {e}", file=sys.stderr)
+            return False
+
     print(f"Developer initialized: {name}")
     print(f"  .developer file: {dev_file}")
     print(f"  Workspace dir: {workspace_dir}")
@@ -160,7 +160,7 @@ def ensure_developer(repo_root: Path | None = None) -> None:
 
     if not check_developer(repo_root):
         print("Error: Developer not initialized.", file=sys.stderr)
-        print(f"Run: python ./{DIR_WORKFLOW}/scripts/init_developer.py <your-name>", file=sys.stderr)
+        print(f"Run: python3 ./{DIR_WORKFLOW}/scripts/init_developer.py <your-name>", file=sys.stderr)
         print(DEVELOPER_HINT, file=sys.stderr)
         sys.exit(1)
 

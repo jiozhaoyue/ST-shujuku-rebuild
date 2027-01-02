@@ -2,68 +2,25 @@
   "hooks": {
     "SessionStart": [
       {
-        "matcher": "startup",
+        "matcher": "startup|resume|clear|compact",
         "hooks": [
           {
             "type": "command",
-            "command": "python .factory/hooks/session-start.py",
-            "timeout": 30
-          }
-        ]
-      },
-      {
-        "matcher": "clear",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "python .factory/hooks/session-start.py",
-            "timeout": 30
-          }
-        ]
-      },
-      {
-        "matcher": "compact",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "python .factory/hooks/session-start.py",
+            "command": "python3 .factory/hooks/session-start.py",
             "timeout": 30
           }
         ]
       }
+      
+      
+      
     ],
     "PreToolUse": [
-      {
-        "matcher": "Task",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "python .factory/hooks/inject-subagent-context.py",
-            "timeout": 30
-          }
-        ]
-      },
-      {
-        "matcher": "Execute|Bash",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "python .factory/hooks/inject-shell-session-context.py",
-            "timeout": 5
-          }
-        ]
-      }
+      
+      
     ],
     "UserPromptSubmit": [
-      {
-        "hooks": [
-          {
-            "type": "command",
-            "command": "python .factory/hooks/inject-workflow-state.py",
-            "timeout": 15
-          }
-        ]
-      }
+      
     ]
   }
 }

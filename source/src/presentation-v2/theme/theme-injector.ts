@@ -36,6 +36,7 @@ const HOST_BG = '--SmartThemeChatTintColor';
 const HOST_PANEL = '--SmartThemeBlurTintColor';
 const HOST_TEXT = '--SmartThemeBodyColor';
 const HOST_TEXT_EM = '--SmartThemeEmColor';
+const HOST_QUOTE = '--SmartThemeQuoteColor';
 const HOST_BORDER = '--SmartThemeBorderColor';
 
 /** 有宿主直接语义映射的 token：注入值 = var(--SmartThemeX, acu 原值)。 */
@@ -63,15 +64,15 @@ function derivedHostValue(
   const pageBg = anchor('bg0');
   const panelBg = anchor('sidebarBg');
   const text = anchor('text1');
-  const textEm = anchor('text2');
+  const quote = anchor('accent');
   switch (key) {
     // 卡底：宿主页面底色朝宿主正文色偏移 5%，明暗与宿主同源，不会白底配浅字
     case 'bg1': return `color-mix(in srgb, ${pageBg} 95%, ${text})`;
     case 'bg2': return `color-mix(in srgb, ${panelBg} 90%, ${text})`;
     // 三级文字：宿主正文色降透明度，天然同明暗体系
     case 'text3': return `color-mix(in srgb, ${text} 62%, transparent)`;
-    // 强调色锚定宿主强调文字色；按钮文字取宿主页面底色，二者明暗相反天然可读
-    case 'accent': return textEm;
+    // 强调色锚定上游规范 --SmartThemeQuoteColor（与 tavern-bridge-spec / pack / cfs / BgLoader 一致）
+    case 'accent': return quote;
     case 'onAccent': return pageBg;
     // 两级边框：同一宿主变量不同混合比例（12% / 20%），宿主有值时仍保持强度差（G-18）。
     // 无宿主变量时回退到 acu 正文色再淡化，避免直接沿用已经带 alpha 的 acu border 原值造成二次淡化。
@@ -90,7 +91,7 @@ const HOST_VAR_BY_TOKEN: Partial<Record<keyof AcuV2Theme['tokens'], string>> = {
   text1: HOST_TEXT,
   text2: HOST_TEXT_EM,
   text3: HOST_TEXT,
-  accent: HOST_TEXT_EM,
+  accent: HOST_QUOTE,
   onAccent: HOST_BG,
 };
 

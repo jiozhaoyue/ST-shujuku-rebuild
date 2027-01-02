@@ -1,0 +1,13 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "mini-trellis-session-start",
+      "trigger": "SessionStart",
+      "action": {
+        "type": "command",
+        "command": "python3 .kiro/hooks/session-start.py"
+      }
+    }
+  ]
+}
